@@ -1,0 +1,98 @@
+Create a Java Spring Boot REST API project called "Tatkal Ticket Booking API".
+
+Project Goal:
+Build a backend system that simulates the Indian Railway Tatkal ticket booking process. Users should be able to search trains, check seat availability, and book Tatkal tickets through REST APIs.
+
+Use the following technologies:
+- Java
+- Spring Boot
+- REST APIs
+- In-memory storage using ArrayList or HashMap (no database required)
+
+Required Features:
+
+1. Train Management API
+Create an API that stores some sample train data.
+
+GET /trains
+
+Return a list of trains with:
+- trainNumber
+- trainName
+- source
+- destination
+- departureTime
+- availableSleeperSeats
+- availableAC3Seats
+- availableAC2Seats
+
+Example train:
+Train Name: Prayagraj Express
+Train Number: 12418
+Source: Prayagraj
+Destination: Delhi
+Departure Time: 22:30
+
+2. Train Search API
+
+GET /trains/search?source=&destination=
+
+Return trains that match the given source and destination.
+
+3. Seat Availability API
+
+GET /trains/{trainNumber}/availability
+
+Return seat availability for:
+- Sleeper
+- AC3
+- AC2
+
+4. Tatkal Ticket Booking API
+
+POST /bookings
+
+Request Body Example:
+{
+  "trainNumber": "12418",
+  "passengerName": "Rahul Sharma",
+  "age": 25,
+  "gender": "Male",
+  "seatClass": "Sleeper"
+}
+
+System Logic:
+- Check seat availability
+- Reduce seat count after booking
+- Generate a random 10-digit PNR number
+- Assign a seat number
+- Return booking confirmation
+
+Example Response:
+{
+  "pnr": "4587632145",
+  "trainName": "Prayagraj Express",
+  "seatNumber": "S5-32",
+  "status": "Confirmed"
+}
+
+If no seats are available, return:
+"Tatkal Seats Full"
+
+5. Booking History API
+
+GET /bookings
+
+Return all bookings including:
+- PNR
+- passengerName
+- trainNumber
+- seatNumber
+- bookingStatus
+
+Project Structure:
+- controller package for API controllers
+- service package for business logic
+- model package for Train and Booking classes
+
+Keep the code simple, clean, and beginner friendly so that it runs easily on Replit.

@@ -1,15 +1,18 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: Tatkal Ticket Booking API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: trains
+    description: Train management
+  - name: bookings
+    description: Booking management
 paths:
   /healthz:
     get:
@@ -24,6 +27,112 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+  /trains:
+    get:
+      operationId: listTrains
+      tags: [trains]
+      summary: List all trains
+      responses:
+        "200":
+          description: List of trains
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Train"
+  /trains/search:
+    get:
+      operationId: searchTrains
+      tags: [trains]
+      summary: Search trains by source and destination
+      parameters:
+        - name: source
+          in: query
+          required: true
+          schema:
+            type: string
+        - name: destination
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Matching trains
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Train"
+  /trains/{trainNumber}/availability:
+    get:
+      operationId: getTrainAvailability
+      tags: [trains]
+      summary: Get seat availability for a train
+      parameters:
+        - name: trainNumber
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Seat availability
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Availability"
+        "404":
+          description: Train not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /bookings:
+    get:
+      operationId: listBookings
+      tags: [bookings]
+      summary: Get all bookings
+      responses:
+        "200":
+          description: All bookings
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Booking"
+    post:
+      operationId: createBooking
+      tags: [bookings]
+      summary: Book a Tatkal ticket
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BookingRequest"
+      responses:
+        "200":
+          description: Booking confirmed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BookingConfirmation"
+        "400":
+          description: No seats available or validation error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Train not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
 components:
   schemas:
     HealthStatus:
@@ -33,4 +142,133 @@ components:
           type: string
       required:
         - status
-
+    Train:
+      type: object
+      properties:
+        trainNumber:
+          type: string
+        trainName:
+          type: string
+        source:
+          type: string
+        destination:
+          type: string
+        departureTime:
+          type: string
+        availableSleeperSeats:
+          type: integer
+        availableAC3Seats:
+          type: integer
+        availableAC2Seats:
+          type: integer
+      required:
+        - trainNumber
+        - trainName
+        - source
+        - destination
+        - departureTime
+        - availableSleeperSeats
+        - availableAC3Seats
+        - availableAC2Seats
+    Availability:
+      type: object
+      properties:
+        trainNumber:
+          type: string
+        trainName:
+          type: string
+        sleeper:
+          type: integer
+        ac3:
+          type: integer
+        ac2:
+          type: integer
+      required:
+        - trainNumber
+        - trainName
+        - sleeper
+        - ac3
+        - ac2
+    BookingRequest:
+      type: object
+      properties:
+        trainNumber:
+          type: string
+        passengerName:
+          type: string
+        age:
+          type: integer
+        gender:
+          type: string
+        seatClass:
+          type: string
+          enum: [Sleeper, AC3, AC2]
+      required:
+        - trainNumber
+        - passengerName
+        - age
+        - gender
+        - seatClass
+    BookingConfirmation:
+      type: object
+      properties:
+        pnr:
+          type: string
+        trainName:
+          type: string
+        trainNumber:
+          type: string
+        passengerName:
+          type: string
+        seatNumber:
+          type: string
+        seatClass:
+          type: string
+        status:
+          type: string
+      required:
+        - pnr
+        - trainName
+        - trainNumber
+        - passengerName
+        - seatNumber
+        - seatClass
+        - status
+    Booking:
+      type: object
+      properties:
+        pnr:
+          type: string
+        passengerName:
+          type: string
+        age:
+          type: integer
+        gender:
+          type: string
+        trainNumber:
+          type: string
+        trainName:
+          type: string
+        seatNumber:
+          type: string
+        seatClass:
+          type: string
+        bookingStatus:
+          type: string
+      required:
+        - pnr
+        - passengerName
+        - age
+        - gender
+        - trainNumber
+        - trainName
+        - seatNumber
+        - seatClass
+        - bookingStatus
+    ErrorResponse:
+      type: object
+      properties:
+        message:
+          type: string
+      required:
+        - message
